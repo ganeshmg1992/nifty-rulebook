@@ -1,9 +1,16 @@
 // src/App.jsx
 import React, { useState, useEffect } from "react";
-import { Activity, ShieldCheck } from "lucide-react";
+import { Activity, ShieldCheck, UserCheck, MessageCircle, Phone } from "lucide-react";
 import OnboardingGuide from "./components/OnboardingGuide";
 import StrategyCard from "./components/StrategyCard";
 import { evaluateStrategy, NSE_CONSTANTS } from "./config/rulesConfig";
+
+const CREATOR_INFO = {
+  name: "Ganesh MG",
+  phoneDisplay: "+91 98807 42489",
+  whatsappNumber: "919880742489",
+  telNumber: "+919880742489",
+};
 
 const DEFAULT_INPUTS = {
   spotPrice: 25607,
@@ -56,15 +63,29 @@ export default function App() {
     allowTrendH20: Boolean(inputs.allowTrendH20),
   });
 
+  const whatsappUrl =
+    "https://wa.me/" +
+    CREATOR_INFO.whatsappNumber +
+    "?text=" +
+    encodeURIComponent("Hi Ganesh MG, I have a query/feedback regarding the Nifty Options Strategy Rule Book:");
+
   return (
     <div className="min-h-screen bg-slate-950 text-slate-100 py-8 px-4 sm:px-6 lg:px-8">
       <div className="max-w-5xl mx-auto">
-        <header className="flex flex-col sm:flex-row sm:items-center justify-between gap-4 mb-6">
+        {/* Top App Header with Creator Attribution */}
+        <header className="flex flex-col lg:flex-row lg:items-center justify-between gap-4 mb-6">
           <div>
-            <div className="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-emerald-500/10 border border-emerald-500/20 text-emerald-400 text-xs font-medium mb-2">
-              <Activity className="w-3.5 h-3.5" />
-              <span>{NSE_CONSTANTS.LAST_UPDATED}</span>
+            <div className="flex flex-wrap items-center gap-2 mb-2">
+              <span className="inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-emerald-500/10 border border-emerald-500/20 text-emerald-400 text-xs font-medium">
+                <Activity className="w-3.5 h-3.5" />
+                <span>{NSE_CONSTANTS.LAST_UPDATED}</span>
+              </span>
+              <span className="inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-indigo-500/15 border border-indigo-500/30 text-indigo-300 text-xs font-semibold">
+                <UserCheck className="w-3.5 h-3.5 text-indigo-400" />
+                <span>Created by {CREATOR_INFO.name}</span>
+              </span>
             </div>
+
             <h1 className="text-2xl sm:text-3xl font-extrabold text-white tracking-tight">
               Nifty Options Strategy Rule Book
             </h1>
@@ -72,9 +93,22 @@ export default function App() {
               H-17 • 45-DTE Double Calendar • Batman • Iron Condor • Ratios • H-12 & H-20
             </p>
           </div>
-          <div className="flex items-center gap-2 text-xs text-slate-400 bg-slate-900 border border-slate-800 px-3.5 py-2 rounded-xl">
-            <ShieldCheck className="w-4 h-4 text-emerald-400 shrink-0" />
-            <span>Lot Size: {NSE_CONSTANTS.NIFTY_LOT_SIZE} | Defined-Risk Only</span>
+
+          <div className="flex flex-wrap items-center gap-2.5">
+            <div className="flex items-center gap-2 text-xs text-slate-400 bg-slate-900 border border-slate-800 px-3.5 py-2 rounded-xl">
+              <ShieldCheck className="w-4 h-4 text-emerald-400 shrink-0" />
+              <span>Lot Size: {NSE_CONSTANTS.NIFTY_LOT_SIZE} | Defined-Risk</span>
+            </div>
+
+            <a
+              href={whatsappUrl}
+              target="_blank"
+              rel="noreferrer"
+              className="inline-flex items-center gap-1.5 px-3.5 py-2 rounded-xl bg-emerald-600/20 hover:bg-emerald-600/30 border border-emerald-500/30 text-emerald-300 text-xs font-semibold transition"
+            >
+              <MessageCircle className="w-3.5 h-3.5" />
+              <span>Feedback / Query</span>
+            </a>
           </div>
         </header>
 
@@ -229,8 +263,40 @@ export default function App() {
 
         <StrategyCard evaluation={evaluation} inputs={inputs} />
 
-        <footer className="mt-8 text-center text-xs text-slate-500 max-w-2xl mx-auto leading-relaxed">
-          Disclaimer: Built for educational and rule-based risk planning purposes only. Not SEBI-registered investment advice. Options trading involves market risk; always verify live margins and statutory charges on your broker terminal before placing orders.
+        {/* Creator Contact & Support Card + SEBI Disclaimer */}
+        <footer className="mt-8 bg-slate-900/90 border border-slate-800 rounded-2xl p-6 text-center space-y-4">
+          <div className="space-y-1">
+            <p className="text-sm sm:text-base font-bold text-white">
+              Designed & Built by <span className="text-emerald-400">{CREATOR_INFO.name}</span>
+            </p>
+            <p className="text-xs text-slate-400">
+              Have questions, strategy suggestions, or feedback on this tool? Reach out directly:
+            </p>
+          </div>
+
+          <div className="flex flex-wrap items-center justify-center gap-3">
+            <a
+              href={whatsappUrl}
+              target="_blank"
+              rel="noreferrer"
+              className="inline-flex items-center gap-2 px-4 py-2 rounded-xl bg-emerald-600 hover:bg-emerald-500 text-white text-xs sm:text-sm font-semibold transition"
+            >
+              <MessageCircle className="w-4 h-4" />
+              <span>WhatsApp: {CREATOR_INFO.phoneDisplay}</span>
+            </a>
+
+            <a
+              href={"tel:" + CREATOR_INFO.telNumber}
+              className="inline-flex items-center gap-2 px-4 py-2 rounded-xl bg-slate-800 hover:bg-slate-700 text-slate-200 text-xs sm:text-sm font-semibold transition"
+            >
+              <Phone className="w-4 h-4 text-emerald-400" />
+              <span>Call: {CREATOR_INFO.phoneDisplay}</span>
+            </a>
+          </div>
+
+          <p className="pt-3 border-t border-slate-800/80 text-[11px] text-slate-500 max-w-2xl mx-auto leading-relaxed">
+            Disclaimer: Created by {CREATOR_INFO.name} for educational and rule-based risk planning purposes only. Not SEBI-registered investment advice. Options trading involves market risk; always verify live margins and statutory charges on your broker terminal before placing orders.
+          </p>
         </footer>
       </div>
     </div>
