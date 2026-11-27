@@ -170,7 +170,7 @@ export default function StrategyCard({ evaluation, inputs }) {
 
         <div className="flex flex-wrap items-center gap-2.5 shrink-0">
           <a
-            href="https://web.sensibull.com/strategy-builder"
+            href="https://web.sensibull.com/option-strategy-builder?instrument_symbol=NIFTY"
             target="_blank"
             rel="noreferrer"
             className="inline-flex items-center justify-center gap-2 px-4 py-2.5 rounded-xl bg-blue-600 hover:bg-blue-500 text-white text-xs sm:text-sm font-semibold transition"
