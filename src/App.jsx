@@ -6,8 +6,8 @@ import StrategyCard from "./components/StrategyCard";
 import { evaluateStrategy, NSE_CONSTANTS } from "./config/rulesConfig";
 
 const DEFAULT_INPUTS = {
-  spotPrice: 25650,
-  ema20: 25580,
+  spotPrice: 25607,
+  ema20: 24975,
   adx14: 17.5,
   vix: 13.4,
   ivStructure: "normal",
@@ -15,12 +15,13 @@ const DEFAULT_INPUTS = {
   capital: 1000000,
   maxDrawdownPct: 3.5,
   monitoringStyle: "active",
+  allowTrendH20: false,
 };
 
 export default function App() {
   const [inputs, setInputs] = useState(() => {
     try {
-      const saved = localStorage.getItem("nifty_rulebook_inputs_v1");
+      const saved = localStorage.getItem("nifty_rulebook_inputs_v2");
       return saved ? { ...DEFAULT_INPUTS, ...JSON.parse(saved) } : DEFAULT_INPUTS;
     } catch {
       return DEFAULT_INPUTS;
@@ -29,7 +30,7 @@ export default function App() {
 
   useEffect(() => {
     try {
-      localStorage.setItem("nifty_rulebook_inputs_v1", JSON.stringify(inputs));
+      localStorage.setItem("nifty_rulebook_inputs_v2", JSON.stringify(inputs));
     } catch {
       // Ignore storage errors
     }
@@ -42,9 +43,9 @@ export default function App() {
     }));
   };
 
-  const result = evaluateStrategy({
-    spotPrice: Number(inputs.spotPrice) || 25650,
-    ema20: Number(inputs.ema20) || 25580,
+  const evaluation = evaluateStrategy({
+    spotPrice: Number(inputs.spotPrice) || 25607,
+    ema20: Number(inputs.ema20) || 24975,
     adx14: Number(inputs.adx14) || 17.5,
     vix: Number(inputs.vix) || 13.4,
     ivStructure: inputs.ivStructure,
@@ -52,12 +53,12 @@ export default function App() {
     capital: Number(inputs.capital) || 1000000,
     maxDrawdownPct: Number(inputs.maxDrawdownPct) || 3.5,
     monitoringStyle: inputs.monitoringStyle,
+    allowTrendH20: Boolean(inputs.allowTrendH20),
   });
 
   return (
     <div className="min-h-screen bg-slate-950 text-slate-100 py-8 px-4 sm:px-6 lg:px-8">
       <div className="max-w-5xl mx-auto">
-        {/* Top App Header */}
         <header className="flex flex-col sm:flex-row sm:items-center justify-between gap-4 mb-6">
           <div>
             <div className="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-emerald-500/10 border border-emerald-500/20 text-emerald-400 text-xs font-medium mb-2">
@@ -68,7 +69,7 @@ export default function App() {
               Nifty Options Strategy Rule Book
             </h1>
             <p className="text-xs sm:text-sm text-slate-400 mt-1">
-              Objective VIX + 20 EMA + 14-ADX decision engine for hedged income strategies
+              H-17 • 45-DTE Double Calendar • Batman • Iron Condor • Ratios • H-12 & H-20
             </p>
           </div>
           <div className="flex items-center gap-2 text-xs text-slate-400 bg-slate-900 border border-slate-800 px-3.5 py-2 rounded-xl">
@@ -77,19 +78,27 @@ export default function App() {
           </div>
         </header>
 
-        {/* One-Time Chart & Data Setup Guide */}
         <OnboardingGuide />
 
-        {/* Live Market Input Form */}
         <div className="bg-slate-900 border border-slate-800 rounded-2xl p-6 shadow-lg mb-6">
-          <h2 className="text-base font-bold text-white mb-4">
-            Enter Live Market & Account Parameters
-          </h2>
+          <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-2 mb-4">
+            <h2 className="text-base font-bold text-white">
+              Enter Live Market & Account Parameters
+            </h2>
+            <label className="inline-flex items-center gap-2 text-xs text-slate-300 cursor-pointer bg-slate-950 border border-slate-800 px-3 py-1.5 rounded-lg">
+              <input
+                type="checkbox"
+                checked={inputs.allowTrendH20}
+                onChange={(e) => handleChange("allowTrendH20", e.target.checked)}
+                className="accent-emerald-500 rounded"
+              />
+              <span>Enable H-20 Hedged Futures when ADX &gt; 30</span>
+            </label>
+          </div>
 
           <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-4">
-            {/* Nifty Spot */}
             <div>
-              <label className="block text-xs font-medium text-slate-300 mb-1.5">
+              <label className="block text-xs font-medium text-slate-300 mb-1">
                 Nifty 50 Spot Price
               </label>
               <input
@@ -98,11 +107,11 @@ export default function App() {
                 onChange={(e) => handleChange("spotPrice", e.target.value)}
                 className="w-full bg-slate-950 border border-slate-700 rounded-xl px-3.5 py-2.5 text-sm text-white focus:outline-none focus:border-emerald-500"
               />
+              <span className="text-[11px] text-slate-500">Auto-rounds to nearest 50 strike</span>
             </div>
 
-            {/* 20 EMA */}
             <div>
-              <label className="block text-xs font-medium text-slate-300 mb-1.5">
+              <label className="block text-xs font-medium text-slate-300 mb-1">
                 20 EMA Value (Red Line on 1D Chart)
               </label>
               <input
@@ -111,11 +120,11 @@ export default function App() {
                 onChange={(e) => handleChange("ema20", e.target.value)}
                 className="w-full bg-slate-950 border border-slate-700 rounded-xl px-3.5 py-2.5 text-sm text-white focus:outline-none focus:border-emerald-500"
               />
+              <span className="text-[11px] text-slate-500">Judges bullish vs bearish bias</span>
             </div>
 
-            {/* 14 ADX */}
             <div>
-              <label className="block text-xs font-medium text-slate-300 mb-1.5">
+              <label className="block text-xs font-medium text-slate-300 mb-1">
                 14-Period ADX (White Line Value)
               </label>
               <input
@@ -125,11 +134,11 @@ export default function App() {
                 onChange={(e) => handleChange("adx14", e.target.value)}
                 className="w-full bg-slate-950 border border-slate-700 rounded-xl px-3.5 py-2.5 text-sm text-white focus:outline-none focus:border-emerald-500"
               />
+              <span className="text-[11px] text-slate-500">&lt;20 Sideways | 20-30 Trend | &gt;30 Breakout</span>
             </div>
 
-            {/* India VIX */}
             <div>
-              <label className="block text-xs font-medium text-slate-300 mb-1.5">
+              <label className="block text-xs font-medium text-slate-300 mb-1">
                 Current India VIX
               </label>
               <input
@@ -139,11 +148,11 @@ export default function App() {
                 onChange={(e) => handleChange("vix", e.target.value)}
                 className="w-full bg-slate-950 border border-slate-700 rounded-xl px-3.5 py-2.5 text-sm text-white focus:outline-none focus:border-emerald-500"
               />
+              <span className="text-[11px] text-slate-500">11.5-15.5 is full-size sweet spot</span>
             </div>
 
-            {/* IV Term Structure */}
             <div>
-              <label className="block text-xs font-medium text-slate-300 mb-1.5">
+              <label className="block text-xs font-medium text-slate-300 mb-1">
                 ATM IV Term Structure
               </label>
               <select
@@ -154,11 +163,11 @@ export default function App() {
                 <option value="normal">Normal (Next Expiry IV ≥ Current IV)</option>
                 <option value="inverted">Inverted (Current IV &gt; Next by 1.5%+)</option>
               </select>
+              <span className="text-[11px] text-slate-500">Compare ATM IV on Sensibull Chain</span>
             </div>
 
-            {/* Event Status */}
             <div>
-              <label className="block text-xs font-medium text-slate-300 mb-1.5">
+              <label className="block text-xs font-medium text-slate-300 mb-1">
                 3-Star Economic Event (Next 5 Days)
               </label>
               <select
@@ -167,14 +176,14 @@ export default function App() {
                 className="w-full bg-slate-950 border border-slate-700 rounded-xl px-3.5 py-2.5 text-sm text-white focus:outline-none focus:border-emerald-500"
               >
                 <option value="clean">Clean Week (No Major Event)</option>
-                <option value="pre_event">Pre-Event (RBI / Fed / Budget in 1–3 Days)</option>
+                <option value="pre_event">Pre-Event (RBI / Fed / Budget in 1-3 Days)</option>
                 <option value="post_event">Post-Event Day (IV Crush Window)</option>
               </select>
+              <span className="text-[11px] text-slate-500">Check Red High-Impact badges on Events</span>
             </div>
 
-            {/* Trading Capital */}
             <div>
-              <label className="block text-xs font-medium text-slate-300 mb-1.5">
+              <label className="block text-xs font-medium text-slate-300 mb-1">
                 Total Trading Capital (₹)
               </label>
               <input
@@ -184,11 +193,11 @@ export default function App() {
                 onChange={(e) => handleChange("capital", e.target.value)}
                 className="w-full bg-slate-950 border border-slate-700 rounded-xl px-3.5 py-2.5 text-sm text-white focus:outline-none focus:border-emerald-500"
               />
+              <span className="text-[11px] text-slate-500">Scales lots automatically for Nifty 65</span>
             </div>
 
-            {/* Max Monthly Drawdown */}
             <div>
-              <label className="block text-xs font-medium text-slate-300 mb-1.5">
+              <label className="block text-xs font-medium text-slate-300 mb-1">
                 Max Monthly Drawdown Limit (%)
               </label>
               <input
@@ -198,11 +207,11 @@ export default function App() {
                 onChange={(e) => handleChange("maxDrawdownPct", e.target.value)}
                 className="w-full bg-slate-950 border border-slate-700 rounded-xl px-3.5 py-2.5 text-sm text-white focus:outline-none focus:border-emerald-500"
               />
+              <span className="text-[11px] text-slate-500">Sets hard cycle & monthly stop-losses</span>
             </div>
 
-            {/* Monitoring Bandwidth */}
             <div>
-              <label className="block text-xs font-medium text-slate-300 mb-1.5">
+              <label className="block text-xs font-medium text-slate-300 mb-1">
                 Monitoring Bandwidth
               </label>
               <select
@@ -211,16 +220,15 @@ export default function App() {
                 className="w-full bg-slate-950 border border-slate-700 rounded-xl px-3.5 py-2.5 text-sm text-white focus:outline-none focus:border-emerald-500"
               >
                 <option value="active">Active (Can roll weekly on Monday/Tuesday)</option>
-                <option value="passive">Passive (Check 1–2 times daily only)</option>
+                <option value="passive">Passive (Check 1-2 times daily only)</option>
               </select>
+              <span className="text-[11px] text-slate-500">Active unlocks weekly ratios & Batman</span>
             </div>
           </div>
         </div>
 
-        {/* Strategy Output Card */}
-        <StrategyCard result={result} inputs={inputs} />
+        <StrategyCard evaluation={evaluation} inputs={inputs} />
 
-        {/* SEBI Educational Disclaimer */}
         <footer className="mt-8 text-center text-xs text-slate-500 max-w-2xl mx-auto leading-relaxed">
           Disclaimer: Built for educational and rule-based risk planning purposes only. Not SEBI-registered investment advice. Options trading involves market risk; always verify live margins and statutory charges on your broker terminal before placing orders.
         </footer>
